@@ -83,7 +83,7 @@ export interface DispatchChallan {
 
 export interface SyncQueueItem {
   id?: number;
-  table: 'products' | 'suppliers' | 'stock_movements' | 'businesses';
+  table: 'stock_products' | 'stock_suppliers' | 'stock_movements' | 'stock_businesses';
   action: 'upsert' | 'delete';
   payload: Record<string, unknown>;
   created_at: string;

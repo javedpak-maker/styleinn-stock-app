@@ -136,7 +136,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!supabase) return;
       try {
         const { data: biz, error: bizErr } = await supabase
-          .from('businesses')
+          .from('stock_businesses')
           .select('*')
           .eq('owner_user_id', authUser.id)
           .maybeSingle();
@@ -157,8 +157,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
 
         const [supRes, prodRes, movRes] = await Promise.all([
-          supabase.from('suppliers').select('*').eq('business_id', biz.id).order('created_at', { ascending: false }),
-          supabase.from('products').select('*').eq('business_id', biz.id).order('created_at', { ascending: false }),
+          supabase.from('stock_suppliers').select('*').eq('business_id', biz.id).order('created_at', { ascending: false }),
+          supabase.from('stock_products').select('*').eq('business_id', biz.id).order('created_at', { ascending: false }),
           supabase
             .from('stock_movements')
             .select('*')
@@ -309,7 +309,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const persistUpsert = async (
-    table: 'products' | 'suppliers' | 'stock_movements' | 'businesses',
+    table: 'stock_products' | 'stock_suppliers' | 'stock_movements' | 'stock_businesses',
     record: Record<string, unknown>
   ) => {
     if (isDemo || !supabase) return;
@@ -326,7 +326,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const persistDelete = async (
-    table: 'products' | 'suppliers' | 'stock_movements',
+    table: 'stock_products' | 'stock_suppliers' | 'stock_movements',
     id: string
   ) => {
     if (isDemo || !supabase) return;
@@ -351,7 +351,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       created_at: new Date().toISOString(),
     };
     setProducts((prev) => [created, ...prev]);
-    await persistUpsert('products', created as unknown as Record<string, unknown>);
+    await persistUpsert('stock_products', created as unknown as Record<string, unknown>);
     return created;
   };
 
@@ -367,13 +367,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       })
     );
     if (updatedItem) {
-      await persistUpsert('products', updatedItem as unknown as Record<string, unknown>);
+      await persistUpsert('stock_products', updatedItem as unknown as Record<string, unknown>);
     }
   };
 
   const deleteProduct = async (id: string) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
-    await persistDelete('products', id);
+    await persistDelete('stock_products', id);
   };
 
   const addSupplier = async (input: Omit<Supplier, 'id' | 'business_id' | 'created_at'>): Promise<Supplier> => {
@@ -385,7 +385,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       created_at: new Date().toISOString(),
     };
     setSuppliers((prev) => [created, ...prev]);
-    await persistUpsert('suppliers', created as unknown as Record<string, unknown>);
+    await persistUpsert('stock_suppliers', created as unknown as Record<string, unknown>);
     return created;
   };
 
@@ -401,13 +401,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       })
     );
     if (updatedItem) {
-      await persistUpsert('suppliers', updatedItem as unknown as Record<string, unknown>);
+      await persistUpsert('stock_suppliers', updatedItem as unknown as Record<string, unknown>);
     }
   };
 
   const deleteSupplier = async (id: string) => {
     setSuppliers((prev) => prev.filter((s) => s.id !== id));
-    await persistDelete('suppliers', id);
+    await persistDelete('stock_suppliers', id);
   };
 
   const recordStockMovement = async (input: {
@@ -462,7 +462,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setProducts((prev) => prev.map((p) => (p.id === product.id ? updatedProduct : p)));
     setMovements((prev) => [movement, ...prev]);
 
-    await persistUpsert('products', updatedProduct as unknown as Record<string, unknown>);
+    await persistUpsert('stock_products', updatedProduct as unknown as Record<string, unknown>);
     await persistUpsert('stock_movements', movement as unknown as Record<string, unknown>);
     return movement;
   };
@@ -471,7 +471,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!business) return;
     const nextBusiness = { ...business, ...updates };
     setBusiness(nextBusiness);
-    await persistUpsert('businesses', nextBusiness as unknown as Record<string, unknown>);
+    await persistUpsert('stock_businesses', nextBusiness as unknown as Record<string, unknown>);
   };
 
   const restoreFromBackup = async (snapshot: FullBackupSnapshot) => {
@@ -497,9 +497,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setMovements(restoredMovements);
 
     if (!isDemo && supabase && navigator.onLine) {
-      await supabase.from('businesses').upsert(restoredBiz);
-      if (restoredSuppliers.length) await supabase.from('suppliers').upsert(restoredSuppliers);
-      if (restoredProducts.length) await supabase.from('products').upsert(restoredProducts);
+      await supabase.from('stock_businesses').upsert(restoredBiz);
+      if (restoredSuppliers.length) await supabase.from('stock_suppliers').upsert(restoredSuppliers);
+      if (restoredProducts.length) await supabase.from('stock_products').upsert(restoredProducts);
       if (restoredMovements.length) await supabase.from('stock_movements').upsert(restoredMovements);
     }
   };

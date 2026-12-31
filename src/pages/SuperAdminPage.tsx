@@ -58,7 +58,7 @@ export const SuperAdminPage: React.FC = () => {
     setLoading(true);
     try {
       const { data, error } = await supabase
-        .from('businesses')
+        .from('stock_businesses')
         .select('*')
         .order('created_at', { ascending: false });
       if (error) throw error;
@@ -136,7 +136,7 @@ export const SuperAdminPage: React.FC = () => {
 
       // Super Admin remains logged in on primary `supabase` client -> insert business row
       const { data: newBiz, error: insertError } = await supabase
-        .from('businesses')
+        .from('stock_businesses')
         .insert({
           owner_user_id: newUserId,
           owner_email: clientEmail.trim(),
@@ -183,7 +183,7 @@ export const SuperAdminPage: React.FC = () => {
     if (!supabase) return;
     const nextState = !biz.is_active;
     const { error } = await supabase
-      .from('businesses')
+      .from('stock_businesses')
       .update({ is_active: nextState })
       .eq('id', biz.id);
     if (error) {

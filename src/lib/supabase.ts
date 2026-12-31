@@ -4,7 +4,7 @@ const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.t
 const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() || '';
 
 export const SUPER_ADMIN_EMAIL =
-  ((import.meta.env.VITE_SUPER_ADMIN_EMAIL as string | undefined)?.trim() || 'admin@styleinn.co.uk').toLowerCase();
+  ((import.meta.env.VITE_SUPER_ADMIN_EMAIL as string | undefined)?.trim() || 'javedpak@gmail.com').toLowerCase();
 
 export const STYLEINN_WHATSAPP =
   (import.meta.env.VITE_STYLEINN_WHATSAPP as string | undefined)?.trim() || '923001234567';
